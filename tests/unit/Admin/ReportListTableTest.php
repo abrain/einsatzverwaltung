@@ -2,6 +2,7 @@
 
 namespace abrain\Einsatzverwaltung\Admin;
 
+use abrain\Einsatzverwaltung\Model\IncidentReport;
 use abrain\Einsatzverwaltung\UnitTestCase;
 use Brain\Monkey\Expectation\Exception\ExpectationArgsRequired;
 use Mockery;
@@ -95,5 +96,55 @@ class ReportListTableTest extends UnitTestCase
         $this->expectOutputString('');
         expect('get_post_meta')->never();
         $reportListTable->addInlineData($post, $postType);
+    }
+
+    public function testPrintsColumnContentForSingleIncidentNumber()
+    {
+        $report = $this->createMock(IncidentReport::class);
+        $report->method('getNumber')->willReturn('14782/132');
+        $report->method('getWeight')->willReturn(1);
+
+        $reportListTable = new ReportListTable();
+        $this->assertEquals('14782/132', $reportListTable->getColumnContent('e_nummer', $report));
+    }
+
+    public function testPrintsColumnContentForMultipleIncidentNumbers()
+    {
+        $report = $this->createMock(IncidentReport::class);
+        $report->method('getNumber')->willReturn('12893/001');
+        $report->method('getWeight')->willReturn(3);
+
+        $reportListTable = new ReportListTable();
+        $this->assertEquals('12893/001<br>(3 incidents)', $reportListTable->getColumnContent('e_nummer', $report));
+    }
+
+    /**
+     * @uses \abrain\Einsatzverwaltung\Types\Report::getSlug()
+     */
+    public function testPrintsColumnContentForTypeOfIncident()
+    {
+        $term = Mockery::mock('\WP_Term');
+        $term->taxonomy = 'toi';
+        $term->term_id = 234678;
+        $term->name = 'term name raw';
+        $term->slug = 'abc-2';
+
+        $report = $this->createMock(IncidentReport::class);
+        $report->method('getTypeOfIncident')->willReturn($term);
+        $reportListTable = new ReportListTable();
+
+        expect('add_query_arg')->once()->with(array('post_type' => 'einsatz', $term->taxonomy => $term->slug), 'edit.php')->andReturn('edit.php?post_type=einsatz&toi=abc-2');
+        expect('sanitize_term_field')->once()->with('name', $term->name, $term->term_id, $term->taxonomy, 'display')->andReturn('term name clean');
+
+        $this->assertEquals('<a href="edit.php?post_type=einsatz&toi=abc-2">term name clean</a>', $reportListTable->getColumnContent('e_art', $report));
+    }
+
+    public function testPrintsColumnContentForNoTypeOfIncident()
+    {
+        $report = $this->createMock(IncidentReport::class);
+
+        $reportListTable = new ReportListTable();
+        $report->method('getTypeOfIncident')->willReturn(null);
+        $this->assertEquals('', $reportListTable->getColumnContent('e_art', $report));
     }
 }

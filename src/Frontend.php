@@ -225,7 +225,7 @@ class Frontend
                 $content = sprintf('<p>%s</p>', esc_html($replacementText));
             }
             
-            $templateWithData = $this->formatter->formatIncidentData($template, array(), $post);
+            $templateWithData = $this->formatter->formatIncidentData($template, array(), new IncidentReport($post));
             return str_replace('%content%', $content, $templateWithData);
         }
 
@@ -313,7 +313,7 @@ class Frontend
             return $excerpt;
         }
 
-        $formatted = $this->formatter->formatIncidentData($template, array(), $post, is_feed() ? 'feed' : 'post');
+        $formatted = $this->formatter->formatIncidentData($template, array(), new IncidentReport($post), is_feed() ? 'feed' : 'post');
         return stripslashes(wp_filter_post_kses(addslashes($formatted)));
     }
 

@@ -94,13 +94,14 @@ class Formatter
      *
      * @param Options $options
      * @param PermalinkController $permalinkController
+     * @param AnnotationIconBar $annotationIconBar
      * @param ReportNumberController $reportNumberController
      */
-    public function __construct(Options $options, PermalinkController $permalinkController, ReportNumberController $reportNumberController)
+    public function __construct(Options $options, PermalinkController $permalinkController, AnnotationIconBar $annotationIconBar, ReportNumberController $reportNumberController)
     {
         $this->options = $options;
         $this->permalinkController = $permalinkController;
-        $this->annotationIconBar = AnnotationIconBar::getInstance();
+        $this->annotationIconBar = $annotationIconBar;
         $this->reportNumberController = $reportNumberController;
     }
 
@@ -108,12 +109,12 @@ class Formatter
     /**
      * @param string $pattern
      * @param array $allowedTags
-     * @param WP_Post|null $post
+     * @param IncidentReport|null $incidentReport
      * @param string $context
      *
      * @return mixed
      */
-    public function formatIncidentData(string $pattern, $allowedTags = array(), ?WP_Post $post = null, $context = 'post'): string
+    public function formatIncidentData(string $pattern, array $allowedTags = array(), ?IncidentReport $incidentReport = null, string $context = 'post'): string
     {
         if (empty($allowedTags)) {
             $allowedTags = array_keys($this->availableTags);
@@ -126,39 +127,38 @@ class Formatter
 
         $formattedString = $pattern;
         foreach ($allowedTags as $tag) {
-            $formattedString = $this->format($post, $formattedString, $tag, $context);
+            $formattedString = $this->format($incidentReport, $formattedString, $tag, $context);
         }
         return $formattedString;
     }
 
     /**
-     * @param WP_Post|null $post
+     * @param IncidentReport|null $incidentReport
      * @param string $pattern
      * @param string $tag
      * @param string $context
      *
      * @return mixed|string
      */
-    private function format(?WP_Post $post, string $pattern, string $tag, $context = 'post'): string
+    private function format(?IncidentReport $incidentReport, string $pattern, string $tag, string $context = 'post'): string
     {
-        if ($post == null && !in_array($tag, $this->tagsNotNeedingPost)) {
+        if ($incidentReport == null && !in_array($tag, $this->tagsNotNeedingPost)) {
             return $pattern;
         }
 
-        $incidentReport = new IncidentReport($post);
-        $timeOfAlerting = $incidentReport->getTimeOfAlerting();
-
         switch ($tag) {
             case '%title%':
-                $replace = get_the_title($post);
+                $replace = get_the_title($incidentReport->getPostId());
                 if (empty($replace)) {
                     $replace = '(kein Titel)';
                 }
                 break;
             case '%date%':
+                $timeOfAlerting = $incidentReport->getTimeOfAlerting();
                 $replace = date_i18n(get_option('date_format', 'd.m.Y'), $timeOfAlerting->getTimestamp());
                 break;
             case '%time%':
+                $timeOfAlerting = $incidentReport->getTimeOfAlerting();
                 $replace = date_i18n(get_option('time_format', 'H:i'), $timeOfAlerting->getTimestamp());
                 break;
             case '%duration%':
@@ -189,7 +189,7 @@ class Formatter
                 $replace = $this->getColorOfTypeOfIncident($incidentReport->getTypeOfIncident());
                 break;
             case '%url%':
-                $replace = get_permalink($post->ID);
+                $replace = get_permalink($incidentReport->getPostId());
                 break;
             case '%location%':
                 $replace = $incidentReport->getLocation();
@@ -231,17 +231,17 @@ class Formatter
                 $replace = $this->getTypesOfAlerting($incidentReport, ($context === 'post'));
                 break;
             case '%content%':
-                $replace = $post->post_content;
+                $replace = get_post($incidentReport->getPostId())->post_content;
                 break;
             case '%featuredImage%':
-                $replace = current_theme_supports('post-thumbnails') ? get_the_post_thumbnail($post->ID) : '';
+                $replace = current_theme_supports('post-thumbnails') ? get_the_post_thumbnail($incidentReport->getPostId()) : '';
                 break;
             case '%featuredImageThumbnail%':
-                $replace = has_post_thumbnail($post->ID) ? get_the_post_thumbnail($post->ID, 'thumbnail') : '';
+                $replace = has_post_thumbnail($incidentReport->getPostId()) ? get_the_post_thumbnail($incidentReport->getPostId(), 'thumbnail') : '';
                 break;
             case '%yearArchive%':
                 // Take the year of the report, or the current year if used outside a specific report
-                $year = $timeOfAlerting ? $timeOfAlerting->format('Y') : date('Y');
+                $year = $incidentReport ? $incidentReport->getTimeOfAlerting()->format('Y') : date('Y');
                 $replace = $this->permalinkController->getYearArchiveLink($year);
                 break;
             case '%workforce%':

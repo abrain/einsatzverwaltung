@@ -2,6 +2,7 @@
 namespace abrain\Einsatzverwaltung;
 
 use abrain\Einsatzverwaltung\Api\Ajax;
+use abrain\Einsatzverwaltung\Frontend\AnnotationIconBar;
 use abrain\Einsatzverwaltung\Jobs\MigrateUnitsJob;
 use abrain\Einsatzverwaltung\Shortcodes\Initializer as ShortcodeInitializer;
 use abrain\Einsatzverwaltung\Util\Formatter;
@@ -98,7 +99,7 @@ class Core
         $this->permalinkController = new PermalinkController();
         $this->data = new Data($this->options);
         $this->reportNumberController = new ReportNumberController($this->data);
-        $this->formatter = new Formatter($this->options, $this->permalinkController, $this->reportNumberController);
+        $this->formatter = new Formatter($this->options, $this->permalinkController, AnnotationIconBar::getInstance(), $this->reportNumberController);
     }
 
     /**

@@ -210,8 +210,7 @@ class RecentIncidentsFormatted extends AbstractWidget
 
         $widgetContent = $settings['beforeContent'];
         foreach ($reports as $report) {
-            $post = get_post($report->getPostId()); // FIXME converting back and forth between WP_Post and IncidenReport
-            $widgetContent .= $this->formatter->formatIncidentData($settings['pattern'], $this->allowedTagsPattern, $post, 'widget');
+            $widgetContent .= $this->formatter->formatIncidentData($settings['pattern'], $this->allowedTagsPattern, $report, 'widget');
         }
         $widgetContent .= $this->formatter->formatIncidentData($settings['afterContent'], $this->allowedTagsAfter, null, 'widget');
 

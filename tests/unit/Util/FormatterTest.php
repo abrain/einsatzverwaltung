@@ -1,6 +1,7 @@
 <?php
 namespace abrain\Einsatzverwaltung\Util;
 
+use abrain\Einsatzverwaltung\Frontend\AnnotationIconBar;
 use abrain\Einsatzverwaltung\Model\IncidentReport;
 use abrain\Einsatzverwaltung\Options;
 use abrain\Einsatzverwaltung\PermalinkController;
@@ -8,9 +9,7 @@ use abrain\Einsatzverwaltung\ReportNumberController;
 use abrain\Einsatzverwaltung\UnitTestCase;
 use Brain\Monkey\Expectation\Exception\ExpectationArgsRequired;
 use DateTime;
-use Mockery;
 use function Brain\Monkey\Functions\expect;
-use function Brain\Monkey\Functions\when;
 
 /**
  * Class FormatterTest
@@ -40,19 +39,16 @@ class FormatterTest extends UnitTestCase
     }
 
     /**
-     * @uses \abrain\Einsatzverwaltung\Frontend\AnnotationIconBar
-     * @uses \abrain\Einsatzverwaltung\ReportNumberController::isAutoIncidentNumbers
      * @throws ExpectationArgsRequired
+     * @uses ReportNumberController::isAutoIncidentNumbers
      */
     public function testReturnsNumberRangeForMultiIncidentReport()
     {
-        when('is_admin')->justReturn(false);
-        expect('get_option')->atMost()->once()->with('einsatzvw_list_annotations_color_off', Mockery::type('string'))->andReturn('#bbb');
-        when('sanitize_hex_color')->returnArg();
         $options = $this->createStub(Options::class);
         $permalinkController = $this->createStub(PermalinkController::class);
+        $annotationIconBar = $this->createMock(AnnotationIconBar::class);
         $reportNumberController = $this->createMock(ReportNumberController::class);
-        $formatter = new Formatter($options, $permalinkController, $reportNumberController);
+        $formatter = new Formatter($options, $permalinkController, $annotationIconBar, $reportNumberController);
 
         $report = $this->createMock(IncidentReport::class);
         $report->method('getTimeOfAlerting')->willReturn(DateTime::createFromFormat('Y-m-d', '2019-03-15'));
@@ -66,18 +62,15 @@ class FormatterTest extends UnitTestCase
     }
 
     /**
-     * @uses \abrain\Einsatzverwaltung\Frontend\AnnotationIconBar
      * @throws ExpectationArgsRequired
      */
     public function testReturnsSimpleNumberForSingleReport()
     {
-        when('is_admin')->justReturn(false);
-        expect('get_option')->atMost()->once()->with('einsatzvw_list_annotations_color_off', Mockery::type('string'))->andReturn('#bbb');
-        when('sanitize_hex_color')->returnArg();
         $options = $this->createStub(Options::class);
         $permalinkController = $this->createStub(PermalinkController::class);
+        $annotationIconBar = $this->createMock(AnnotationIconBar::class);
         $reportNumberController = $this->createMock(ReportNumberController::class);
-        $formatter = new Formatter($options, $permalinkController, $reportNumberController);
+        $formatter = new Formatter($options, $permalinkController, $annotationIconBar, $reportNumberController);
 
         $report = $this->createMock(IncidentReport::class);
         $report->method('getWeight')->willReturn(1);
@@ -88,19 +81,16 @@ class FormatterTest extends UnitTestCase
     }
 
     /**
-     * @uses \abrain\Einsatzverwaltung\Frontend\AnnotationIconBar
-     * @uses \abrain\Einsatzverwaltung\ReportNumberController::isAutoIncidentNumbers
      * @throws ExpectationArgsRequired
+     * @uses ReportNumberController::isAutoIncidentNumbers
      */
     public function testReturnsSimpleNumberForManualNumbers()
     {
-        when('is_admin')->justReturn(false);
-        expect('get_option')->atMost()->once()->with('einsatzvw_list_annotations_color_off', Mockery::type('string'))->andReturn('#bbb');
-        when('sanitize_hex_color')->returnArg();
         $options = $this->createStub(Options::class);
         $permalinkController = $this->createStub(PermalinkController::class);
+        $annotationIconBar = $this->createMock(AnnotationIconBar::class);
         $reportNumberController = $this->createMock(ReportNumberController::class);
-        $formatter = new Formatter($options, $permalinkController, $reportNumberController);
+        $formatter = new Formatter($options, $permalinkController, $annotationIconBar, $reportNumberController);
 
         $report = $this->createMock(IncidentReport::class);
         $report->method('getNumber')->willReturn('2017/062');

@@ -9,7 +9,6 @@ use abrain\Einsatzverwaltung\ReportNumberController;
 use abrain\Einsatzverwaltung\Types\AlertingMethod;
 use abrain\Einsatzverwaltung\Types\Unit;
 use DateTime;
-use WP_Post;
 use WP_Term;
 use function array_map;
 use function current_theme_supports;

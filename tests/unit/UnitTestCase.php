@@ -2,6 +2,7 @@
 namespace abrain\Einsatzverwaltung;
 
 use Brain\Monkey;
+use Brain\Monkey\Expectation\EscapeHelper;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -24,6 +25,14 @@ class UnitTestCase extends TestCase
         Monkey\setUp();
         Monkey\Functions\stubTranslationFunctions();
         Monkey\Functions\stubEscapeFunctions();
+
+        // Workaround: The esc_url stub prefixes relative URLs with http://, while WordPress does not
+        when('esc_url')->alias(static function ($url) {
+            if (preg_match('~^([/#?]|[a-z0-9-]+\.php)~i', $url)) {
+                return str_replace(['&amp;', "'"], ['&#038;', '&#039;'], $url);
+            }
+            return EscapeHelper::escUrl($url);
+        });
 
         Monkey\Functions\when('shortcode_atts')->alias(function ($defaults, $attributes) {
             $attributes = (array) $attributes;
